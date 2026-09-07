@@ -1,0 +1,81 @@
+import csv
+import random
+from datetime import datetime, timedelta
+
+# Define distributions
+lender_types = (["Bank"] * 500) + (["NBFC"] * 250) + (["P2P Lending"] * 250)
+loan_types = ["Personal Loan", "Home Loan", "Car Loan", "Business Loan", "Education Loan"]
+loan_purposes = {
+    "Personal Loan": ["Medical Expenses", "Wedding Expenses", "Debt Consolidation"],
+    "Home Loan": ["Residential Property", "Renovation"],
+    "Car Loan": ["Vehicle Purchase"],
+    "Business Loan": ["Working Capital", "Business Expansion", "Startup Funding"],
+    "Education Loan": ["Higher Education", "Overseas Study"]
+}
+repayment_statuses = ["Ongoing", "Closed", "Defaulted"]
+branch_locations = ["Delhi", "Mumbai", "Bangalore", "Chennai", "Kolkata", "Hyderabad", 
+                    "Pune", "Gurugram", "Jaipur", "Ahmedabad", "Lucknow", "Patna"]
+
+# Helper functions
+def random_date(start_year=2019, end_year=2025):
+    start = datetime(start_year, 1, 1)
+    end = datetime(end_year, 12, 31)
+    return start + timedelta(days=random.randint(0, (end - start).days))
+
+def generate_customer_name():
+    first_names = ["Rahul", "Anita", "Kunal", "Neha", "Amit", "Pooja", "Arjun", "Meera", "Vikram", "Shalini",
+                   "Rajesh", "Sneha", "Deepak", "Shreya", "Rohit", "Megha", "Suresh", "Sunita", "Anjali"]
+    last_names = ["Sharma", "Verma", "Mehta", "Kapoor", "Singh", "Nair", "Patel", "Joshi", "Rao", "Gupta",
+                  "Kumar", "Iyer", "Malhotra", "Desai", "Rathi", "Bansal"]
+    return f"{random.choice(first_names)} {random.choice(last_names)}"
+
+# Generate dataset
+rows = []
+for i in range(1000):
+    lender = lender_types[i]
+    cust_id = f"C{random.randint(1, 2000)}"
+    loan_id = f"L{random.randint(1, 2000)}"
+    loan_type = random.choice(loan_types)
+    loan_purpose = random.choice(loan_purposes[loan_type])
+    loan_amount = random.randint(200000, 5000000)
+    interest_rate = round(random.uniform(7.0, 15.0), 1)
+    term_months = random.choice([24, 36, 48, 60, 96, 120, 180, 240])
+    start_date = random_date().strftime("%Y-%m-%d")
+    end_date = (datetime.strptime(start_date, "%Y-%m-%d") + timedelta(days=term_months*30)).strftime("%Y-%m-%d")
+    repayment_status = random.choices(repayment_statuses, weights=[70, 20, 10])[0]
+    npa_status = "Yes" if repayment_status == "Defaulted" and random.random() < 0.8 else "No"
+    pending_amount = loan_amount if repayment_status != "Closed" else 0
+    non_repayment_emis = random.randint(0, 6) if repayment_status != "Closed" else 0
+    default_date = "" if repayment_status != "Defaulted" else random_date(2024, 2026).strftime("%Y-%m-%d")
+    recovery_status = "Recovery" if repayment_status == "Defaulted" else ("Closed" if repayment_status == "Closed" else "Active")
+    collateral = "House" if loan_type == "Home Loan" else ("Car" if loan_type == "Car Loan" else ("Factory" if loan_type == "Business Loan" else "None"))
+    guarantor = random.choice(["None", "Father", "Mother", "Brother", "Husband", "Wife"])
+    prepayment_option = random.choice(["Yes", "No"])
+    emi_amount = round(loan_amount / term_months, 0)
+    name = generate_customer_name()
+    age = random.randint(21, 60)
+    gender = random.choice(["M", "F"])
+    account_type = random.choice(["Savings", "Current"])
+    credit_score = random.randint(600, 800)
+    customer_segment = random.choice(["Retail", "SME", "Corporate"])
+    branch_location = random.choice(branch_locations)
+
+    rows.append([
+        lender, cust_id, loan_id, loan_type, loan_purpose, loan_amount, interest_rate, term_months,
+        start_date, end_date, repayment_status, npa_status, pending_amount, non_repayment_emis,
+        default_date, recovery_status, collateral, guarantor, prepayment_option, emi_amount,
+        name, age, gender, account_type, credit_score, customer_segment, branch_location
+    ])
+
+# Write to CSV
+with open("banking_dataset.csv", "w", newline="") as f:
+    writer = csv.writer(f)
+    writer.writerow([
+        "Lender_Type","Customer_ID","Loan_ID","Loan_Type","Loan_Purpose","Loan_Amount","Interest_Rate",
+        "Loan_Term_Months","Start_Date","End_Date","Repayment_Status","NPA_Status","Pending_Amount",
+        "Non_Repayment_EMIs","Default_Date","Recovery_Status","Collateral","Guarantor","Prepayment_Option",
+        "EMI_Amount","Name","Age","Gender","Account_Type","Credit_Score","Customer_Segment","Branch_Location"
+    ])
+    writer.writerows(rows)
+
+print("✅ Dataset generated: banking_dataset.csv with 1000 rows")
